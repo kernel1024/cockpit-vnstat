@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>LAN clients</title><script src="../base1/cockpit.js"></script><script src="lan-data.js" defer></script><script src="lan.js" defer></script><link rel="stylesheet" href="lan.css"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>LAN clients</title><script src="../base1/cockpit.js"></script><script src="lan-data.js" defer></script><script src="lan.js" defer></script><link rel="stylesheet" href="lan.css"><link rel="stylesheet" href="navigation.css"></head>
 <body><main>
 <header><div><h1>Traffic accounting</h1><p class="muted">Per-client usage · nlbwmon</p></div><button id="refresh">Refresh</button></header>
-<nav aria-label="Traffic views"><a href="index.html">Interfaces</a><a href="lan.html" aria-current="page">LAN clients</a></nav>
+<nav class="traffic-tabs" aria-label="Traffic views"><a href="index.html">Interfaces</a><a href="lan.html" aria-current="page">LAN clients</a></nav>
 <div class="toolbar"><label for="period">Accounting period</label><select id="period"><option value="">Current period</option></select><label for="group">Group by</label><select id="group"><option value="mac">Device (MAC)</option><option value="ip">IP address</option></select><span id="status" class="muted" role="status">Loading…</span></div>
 <p id="error" class="error" role="alert" hidden></p><p id="period-error" class="error" role="status" hidden></p>
 <div class="cards"><article><span class="muted">Download</span><strong id="rx">—</strong></article><article><span class="muted">Upload</span><strong id="tx">—</strong></article><article><span class="muted">Total traffic</span><strong id="total">—</strong></article><article><span class="muted">Recorded clients</span><strong id="count">—</strong></article></div>

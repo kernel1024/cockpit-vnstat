@@ -8,12 +8,17 @@ mock='''let n=0; window.failHistory=false; window.cockpit={spawn:async args=>{if
 html=html.replace('<script src="../base1/cockpit.js"></script>','<script>'+mock+'</script>')
 for f in ['traffic','app']:
     html=html.replace(f'<script src="{f}.js" defer></script>','')
+html=html.replace('<link rel="stylesheet" href="navigation.css">','<style>'+(root/'navigation.css').read_text()+'</style>')
 html=html.replace('<link rel="stylesheet" href="style.css">','<style>'+(root/'style.css').read_text()+'</style>').replace('</body>','<script>'+(root/'traffic.js').read_text()+'\n'+(root/'app.js').read_text()+'</script></body>')
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=shutil.which('chromium') or None,args=['--no-sandbox'])
     page=browser.new_page(viewport={'width':1100,'height':1000},locale='en-US')
     errors=[];page.on('pageerror',lambda e: errors.append(str(e)))
     page.set_content(html)
+    expect(page.locator('.traffic-tabs a[aria-current="page"]')).to_have_text('Interfaces')
+    expect(page.get_by_role('link',name='LAN clients')).to_have_attribute('href','lan.html')
+    expect(page.get_by_role('link',name='Interfaces')).to_have_attribute('href','index.html')
+    expect(page.locator('.traffic-tabs a[aria-current="page"]')).to_have_css('border-bottom-width','3px')
     expect(page.locator('#iface')).to_have_value('wwan0')
     expect(page.locator('#day-total')).to_have_text('2.2 GB')
     expect(page.locator('#month-total')).to_have_text('18 GB')
@@ -21,6 +26,11 @@ with sync_playwright() as p:
     expect(page.locator('#rx-rate')).not_to_have_text('—',timeout=8000)
     expect(page.locator('#live .rx-line')).to_have_count(1)
     assert 'NaN' not in page.locator('#live').inner_html()
+    expect(page.locator('#live .axis-label')).to_have_count(9)
+    expect(page.locator('#history .axis-label')).to_have_count(8)
+    for graph in ['live','history']:
+        for label in page.locator(f'#{graph} .axis-label').all():
+            expect(label).to_have_css('font-size','8px')
     page.locator('#period').select_option('month')
     expect(page.locator('#history .rx-bar')).to_have_count(1)
     page.locator('#iface').select_option('wwan1')
