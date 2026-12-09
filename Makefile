@@ -1,7 +1,7 @@
 PREFIX ?= /usr/local
 DESTDIR ?=
 PACKAGE_DIR = $(DESTDIR)$(PREFIX)/share/cockpit/vnstat
-UI = manifest.json index.html style.css traffic.js app.js lan.html lan.css lan-data.js lan.js
+UI = manifest.json index.html style.css traffic.js app.js lan.html lan.css lan-data.js lan.js navigation.css
 .PHONY: all install uninstall test
 all:
 	@echo 'No build step required. Run make install.'
