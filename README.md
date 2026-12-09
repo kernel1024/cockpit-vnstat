@@ -125,5 +125,3 @@ historical database are left alone. Upgrade with `sudo make install`.
 - https://manpages.debian.org/bookworm/vnstat/vnstat.1.en.html
 - https://man.archlinux.org/man/vnstat.conf.5
 - https://docs.cockpit-project.org/cockpit-guide/latest/guide/
-
-Initial source draft; choose a project license before publishing.
