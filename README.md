@@ -1,5 +1,7 @@
 # Cockpit vnStat
 
+![Vibecoded](https://img.shields.io/badge/vibecoded-100%25-yellowgreen)
+
 A small, build-free Cockpit extension for live network throughput and persistent
 per-interface traffic accounting. Works with Linux network interfaces, including
 MBIM/WWAN modems, Ethernet, USB tethering, Wi-Fi, PPP and tunnels.
