@@ -6,11 +6,12 @@ from playwright.sync_api import sync_playwright, expect
 ui=Path(__file__).resolve().parents[1]/'ui'
 html=(ui/'lan.html').read_text()
 mock='''window.fail=false; window.calls=[]; window.cockpit={spawn:async args=>{window.calls.push(args);if(args.includes('list'))return '2026-12-01\\n2026-11-01\\n';if(window.fail)throw Error('Simulated socket error');const factor=args.includes('2026-11-01')?2:1;return JSON.stringify({columns:['family','mac','ip','conns','rx_bytes','rx_pkts','tx_bytes','tx_pkts'],data:[[4,'02:00:00:00:00:01','192.168.1.101',21,24600000000*factor,500,4200000000*factor,100],[6,'02:00:00:00:00:01','fd00::101',2,1000000000*factor,100,200000000*factor,20],[4,'02:00:00:00:00:02','192.168.1.10',16,8400000000*factor,500,9800000000*factor,200],[4,'02:00:00:00:00:03','192.168.1.105',10,14200000000*factor,500,600000000*factor,20],[4,'02:00:00:00:00:04','192.168.1.102',12,8100000000*factor,500,2300000000*factor,200],[4,'02:00:00:00:00:05','192.168.1.103',11,5800000000*factor,500,1600000000*factor,200],[4,'00:00:00:00:00:00','192.168.1.104',1,3600000000*factor,500,800000000*factor,200]]});}};'''
+mock += """window.aliasRaw=null;window.aliasTag='-';window.cockpit.file=(path,options)=>{if(path!=='/var/lib/cockpit-vnstat/aliases.json'||options.superuser!=='require')throw Error('Incorrect alias file');return {read:()=>({then:(ok,fail)=>{if(window.aliasReadError)fail(Error('Mock read failure'));else ok(window.aliasRaw,window.aliasTag);}}),replace:async(raw,tag)=>{if(window.aliasWriteError)throw Error('Mock write failure');if(tag!==window.aliasTag)throw Error('change-conflict');window.aliasRaw=raw;window.aliasTag+='x';},close:()=>{}};};"""
 html=html.replace('<script src="../base1/cockpit.js"></script>','<script>'+mock+'</script>')
-for f in ['lan-data','lan']:
+for f in ['lan-data','aliases','lan']:
     html=html.replace(f'<script src="{f}.js" defer></script>','')
 html=html.replace('<link rel="stylesheet" href="navigation.css">','<style>'+(ui/'navigation.css').read_text()+'</style>')
-html=html.replace('<link rel="stylesheet" href="lan.css">','<style>'+(ui/'lan.css').read_text()+'</style>').replace('</body>','<script>'+(ui/'lan-data.js').read_text()+'\n'+(ui/'lan.js').read_text()+'</script></body>')
+html=html.replace('<link rel="stylesheet" href="lan.css">','<style>'+(ui/'lan.css').read_text()+'</style>').replace('</body>','<script>'+(ui/'lan-data.js').read_text()+'\n'+(ui/'aliases.js').read_text()+'\n'+(ui/'lan.js').read_text()+'</script></body>')
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=shutil.which('chromium') or None,args=['--no-sandbox'])
     page=browser.new_page(viewport={'width':1100,'height':1000},locale='en-US')
@@ -72,6 +73,30 @@ with sync_playwright() as p:
     import os
     if os.environ.get('LAN_PREVIEW'):
         page.screenshot(path=os.environ['LAN_PREVIEW'],full_page=True)
+    page.get_by_role('button',name='Edit alias for MAC 02:00:00:00:00:01',exact=True).click()
+    expect(page.locator('#alias-dialog')).to_be_visible()
+    page.locator('#alias-name').fill('Main NAS')
+    page.locator('#alias-save').click()
+    expect(page.locator('#alias-dialog')).not_to_be_visible()
+    expect(page.locator('#legend .legend-label').first).to_have_text('Main NAS')
+    assert page.evaluate("JSON.parse(window.aliasRaw).mac['02:00:00:00:00:01']")=='Main NAS'
+    page.locator('#search').fill('Main NAS')
+    expect(page.locator('#hosts tr')).to_have_count(1)
+    page.locator('#search').fill('')
+    page.get_by_role('button',name='Edit alias for IP 192.168.1.104',exact=True).click()
+    page.locator('#alias-name').fill('Printer')
+    page.evaluate('window.aliasWriteError=true')
+    page.locator('#alias-save').click()
+    expect(page.locator('#alias-save-error')).to_contain_text('Mock write failure')
+    page.evaluate('window.aliasWriteError=false')
+    page.locator('#alias-save').click()
+    expect(page.locator('#alias-dialog')).not_to_be_visible()
+    expect(page.locator('#hosts')).to_contain_text('Printer')
+    page.get_by_role('button',name='Edit alias for MAC 02:00:00:00:00:01',exact=True).click()
+    page.locator('#alias-name').fill('')
+    page.locator('#alias-save').click()
+    expect(page.locator('#legend .legend-label').first).to_have_text('02:00:00:00:00:01')
+    assert page.evaluate("JSON.parse(window.aliasRaw).ip['192.168.1.104']")=='Printer'
     assert not errors,errors
     browser.close()
 print('LAN browser smoke test passed')

@@ -33,6 +33,30 @@ commit data, reset counters, change firewall rules or restart any services.
   are grouped by address instead of treating them as one device.
 - No DNS lookups, packet contents, browsing history or external resources.
 
+## Local device nicknames
+
+Click any MAC or IP address in the table, enter a nickname, and save. Clear
+the nickname and save to remove it. Nicknames appear in the table, chart legend
+and search. They never alter grouping or counters. MAC grouping prefers MAC
+aliases; IP grouping prefers IP aliases. Ambiguous matches fall back to the
+address. Current aliases may also label historical records; IP addresses may
+have changed owners.
+
+The installer creates a private host directory, `/var/lib/cockpit-vnstat`
+(mode 0700). The first save creates `aliases.json` there. No external lookups,
+database client or daemon is needed. Administrative access is required.
+Cockpit atomically replaces the file with a version tag to avoid lost concurrent
+writes; malformed files are not overwritten. Upgrades and uninstall preserve
+the alias file. Back it up or edit it as root using this format:
+
+```json
+{
+  "version": 1,
+  "mac": {"02:00:00:00:00:01": "NAS"},
+  "ip": {"192.168.1.104": "Printer"}
+}
+```
+
 ## Limitations
 
 The data is only as complete as nlbwmon's configured monitored subnets and
